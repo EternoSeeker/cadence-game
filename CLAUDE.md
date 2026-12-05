@@ -50,3 +50,6 @@ In-game: `R` restart · `M` reduced motion · `` ` `` debug · `Esc` title. In d
 ## Project skills (`.claude/skills/`)
 `playtest` (run and look at the game) · `level-design` (author and verify levels) ·
 `art-direction` (visual rules and screenshot review) · `game-feel` (tuning and juice) · `ship-web` (build and release).
+
+## Commits
+The user is the sole author of every commit. **Never add `Co-Authored-By` (or any Claude attribution) trailers** to commits or PR descriptions.

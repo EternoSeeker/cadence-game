@@ -15,7 +15,8 @@ import { WaveView } from './views/wave';
 /** Owns the Pixi scene graph. Reads World state; never mutates it. */
 export class Renderer {
   readonly app = new Application();
-  private root = new Container();
+  /** Letterboxed 1920x1080 view root (read by the e2e centring test). */
+  readonly root = new Container();
   private worldLayer = new Container();
   private overlay = new Container();
   private bg = new BackgroundView();
@@ -77,8 +78,9 @@ export class Renderer {
   }
 
   private layout(): void {
-    const w = this.app.renderer.width / this.app.renderer.resolution;
-    const h = this.app.renderer.height / this.app.renderer.resolution;
+    // `screen` is in CSS pixels already (don't divide by resolution, or high-DPI displays mis-centre).
+    const w = this.app.screen.width;
+    const h = this.app.screen.height;
     const s = Math.min(w / VIEW_W, h / VIEW_H);
     this.root.scale.set(s);
     this.root.position.set(Math.round((w - VIEW_W * s) / 2), Math.round((h - VIEW_H * s) / 2));

@@ -2,7 +2,7 @@
 //   pnpm shot "level=2&hero"                      -> shots/level-2-hero.png
 //   pnpm shot "level=4&t=9.1&freeze&replay&debug" --out shots/l4-debug.png
 //   pnpm shot "level=1" --wait 3000              (live, not frozen: waits 3s of play)
-// Options: --out <png> --wait <ms> --size 1920x1080 --url <existing server>
+// Options: --out <png> --wait <ms> --size 1920x1080 --dpr 1.5 --url <existing server>
 // Exits non-zero if the page logged console errors.
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -20,6 +20,7 @@ const slug = query.replace(/[&=]+/g, '-').replace(/[^\w.-]/g, '') || 'title';
 const out = opt('out') ?? join(ROOT, 'shots', `${slug}.png`);
 const wait = Number(opt('wait') ?? 600);
 const [vw, vh] = (opt('size') ?? '1920x1080').split('x').map(Number);
+const dpr = Number(opt('dpr') ?? 1);
 
 let server: ViteDevServer | null = null;
 let base = opt('url');
@@ -30,7 +31,7 @@ if (!base) {
 }
 
 const browser = await chromium.launch({ channel: 'chromium', args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
-const page = await browser.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: dpr });
 const errors: string[] = [];
 page.on('console', (m) => {
   if (m.type() === 'error') errors.push(m.text());

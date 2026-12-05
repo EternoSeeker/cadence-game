@@ -40,3 +40,19 @@ test('every level plays its replay to the door in real time', async ({ page }) =
     expect(errors, `level ${level}`).toEqual([]);
   }
 });
+
+test.describe('high-DPI, odd-aspect window', () => {
+  test.use({ viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.5 });
+  test('the 16:9 view is centred with equal margins', async ({ page }) => {
+    await boot(page, 'level=2&hero');
+    const m = await page.evaluate(() => {
+      const r = (window as unknown as { __cadence: { renderer: { root: { x: number; y: number; scale: { x: number } } } } }).__cadence.renderer.root;
+      const w = 1920 * r.scale.x;
+      const h = 1080 * r.scale.x;
+      return { left: r.x, right: innerWidth - (r.x + w), top: r.y, bottom: innerHeight - (r.y + h) };
+    });
+    expect(Math.abs(m.left - m.right)).toBeLessThanOrEqual(1);
+    expect(Math.abs(m.top - m.bottom)).toBeLessThanOrEqual(1);
+    expect(Math.min(m.top, m.bottom, m.left, m.right)).toBeGreaterThanOrEqual(-1);
+  });
+});

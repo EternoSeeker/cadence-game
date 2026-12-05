@@ -50,7 +50,7 @@ export class Game {
 
   constructor(
     private readonly levels: LevelDef[],
-    private readonly renderer: Renderer,
+    readonly renderer: Renderer,
     private readonly sound: Sound,
     private readonly keys: Keyboard,
     private readonly opts: GameOptions,
