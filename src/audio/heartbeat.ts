@@ -191,12 +191,12 @@ export class Sound {
   }
 
   lub(pan: number): void {
-    this.thump(pan * 0.5, 58, 38, 0.13, 0.5);
+    this.thump(pan * 0.5, 58, 38, 0.13, 0.5 * AUDIO.heartGain);
   }
 
   dub(pan: number): void {
-    this.thump(pan * 0.5, 72, 40, 0.17, 0.85);
-    this.noiseBurst(pan * 0.5, 'bandpass', 520, 110, 0.55, 0.12); // the wave's breath
+    this.thump(pan * 0.5, 72, 40, 0.17, 0.85 * AUDIO.heartGain);
+    this.noiseBurst(pan * 0.5, 'bandpass', 520, 110, 0.55, 0.12 * AUDIO.heartGain); // the wave's breath
   }
 
   shatter(pan: number): void {
@@ -230,7 +230,7 @@ export class Sound {
 
   win(): void {
     [523.25, 783.99, 1046.5].forEach((f, i) => {
-      setTimeout(() => this.ping(0, f, 1.4, 0.07, 'sine'), i * 90);
+      setTimeout(() => this.ping(0, f, 1.4, 0.07 * AUDIO.doorGain, 'sine'), i * 90);
     });
   }
 

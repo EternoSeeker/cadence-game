@@ -116,6 +116,10 @@ export const AUDIO = {
   sfxBase: 0.55,
   /** Master gain at full music volume. The music is a quiet bed under the heartbeat. */
   musicBase: 0.6,
+  /** Extra level for the heartbeat (lub, dub and the wave's breath). 1 = the original mix. */
+  heartGain: 1.4,
+  /** Extra level for the chime when the player reaches the door. 1 = the original mix. */
+  doorGain: 1.6,
   defaultSfx: 1,
   defaultMusic: 0.7,
   /** Keyboard step for the volume keys. */
