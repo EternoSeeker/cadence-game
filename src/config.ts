@@ -109,3 +109,32 @@ export const FX = {
   shakeOnDeath: 9,
   vignette: 0.55,
 } as const;
+
+/** Audio mix (render/audio-only; never affects the sim). Volumes are slider positions, 0..1. */
+export const AUDIO = {
+  /** Master gain at full effects volume (the level the heartbeat was tuned at). */
+  sfxBase: 0.55,
+  /** Master gain at full music volume. The music is a quiet bed under the heartbeat. */
+  musicBase: 0.6,
+  defaultSfx: 1,
+  defaultMusic: 0.7,
+  /** Keyboard step for the volume keys. */
+  volumeStep: 0.1,
+  /** Seconds for the music to fade in after the first key press or click. */
+  musicFadeIn: 4,
+  /** Seconds to cross-fade between the title and play music when the scene changes. */
+  sceneFade: 3,
+  /** Time constant (s) for gain changes, so dragging a slider never clicks. */
+  gainSmoothing: 0.04,
+  /** Seconds the in-game volume panel stays visible after a volume key. */
+  panelHold: 1.8,
+} as const;
+
+/**
+ * The two music beds. `gain` levels the clips against each other; `crossfade` is the number of
+ * seconds of each clip's end blended into its start to make the loop seamless.
+ */
+export const MUSIC = {
+  title: { gain: 2.2, crossfade: 4 },
+  play: { gain: 1, crossfade: 6 },
+} as const;

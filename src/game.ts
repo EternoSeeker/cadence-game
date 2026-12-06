@@ -1,7 +1,9 @@
-import { DT, FLOW, SIM_HZ } from './config';
+import { AUDIO, DT, FLOW, SIM_HZ } from './config';
 import type { Keyboard } from './core/keyboard';
 import type { Sound } from './audio/heartbeat';
+import { stepVolume } from './audio/mix';
 import type { Renderer } from './render/renderer';
+import type { VolumeKind } from './render/volume';
 import { compressMasks, expandReplay, type InputMask, type Replay } from './sim/input';
 import type { LevelDef } from './sim/level';
 import { World, type SimEvent } from './sim/world';
@@ -21,6 +23,18 @@ export interface GameOptions {
 
 const STORE_UNLOCKED = 'cadence.unlocked';
 const STORE_REDUCED = 'cadence.reducedMotion';
+const STORE_MUSIC = 'cadence.musicVolume';
+const STORE_SFX = 'cadence.sfxVolume';
+
+/** Physical keys (layout-independent) for the volume sliders: [ ] music, - = effects. */
+const VOLUME_KEYS: Record<string, [VolumeKind, 1 | -1]> = {
+  BracketLeft: ['music', -1],
+  BracketRight: ['music', 1],
+  Minus: ['sfx', -1],
+  Equal: ['sfx', 1],
+  NumpadSubtract: ['sfx', -1],
+  NumpadAdd: ['sfx', 1],
+};
 
 function store(key: string, value?: string): string | null {
   try {
@@ -29,6 +43,12 @@ function store(key: string, value?: string): string | null {
   } catch {
     return null;
   }
+}
+
+function loadVolume(key: string, fallback: number): number {
+  const raw = store(key);
+  const n = raw === null ? NaN : Number(raw);
+  return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : fallback;
 }
 
 export class Game {
@@ -57,6 +77,20 @@ export class Game {
   ) {
     this.unlocked = Math.max(1, Math.min(levels.length, Number(store(STORE_UNLOCKED)) || 1));
     this.renderer.setReducedMotion(store(STORE_REDUCED) === '1');
+    this.setVolume('music', loadVolume(STORE_MUSIC, AUDIO.defaultMusic));
+    this.setVolume('sfx', loadVolume(STORE_SFX, AUDIO.defaultSfx));
+    this.renderer.volume.onInput = (kind, v) => this.setVolume(kind, v);
+    // Browsers only allow audio after a user gesture; a click on the canvas counts too.
+    this.renderer.volume.onGesture = () => this.sound.unlock();
+    window.addEventListener('pointerdown', () => this.sound.unlock());
+  }
+
+  /** Apply, show and remember one volume (slider position 0..1). */
+  private setVolume(kind: VolumeKind, v: number): void {
+    if (kind === 'music') this.sound.setMusicVolume(v);
+    else this.sound.setSfxVolume(v);
+    this.renderer.volume.setValue(kind, v);
+    store(kind === 'music' ? STORE_MUSIC : STORE_SFX, String(v));
   }
 
   start(): void {
@@ -112,6 +146,15 @@ export class Game {
         const on = !this.renderer.reducedMotion;
         this.renderer.setReducedMotion(on);
         store(STORE_REDUCED, on ? '1' : '0');
+        continue;
+      }
+      const vol = VOLUME_KEYS[code];
+      if (vol) {
+        const [kind, dir] = vol;
+        const now = kind === 'music' ? this.sound.musicVolume : this.sound.sfxVolume;
+        this.setVolume(kind, stepVolume(now, dir, AUDIO.volumeStep));
+        this.renderer.volume.flash(this.realT);
+        if (kind === 'sfx') this.sound.lub(0); // let them hear the new level
         continue;
       }
       if (code === 'Backquote') {
@@ -255,6 +298,9 @@ export class Game {
     const px = this.prevX + (p.x - this.prevX) * alpha;
     const py = this.prevY + (p.y - this.prevY) * alpha;
     this.renderer.title.update(this.realT);
+    const onCard = this.mode === 'title' || this.mode === 'end';
+    this.sound.setScene(onCard ? 'title' : 'play');
+    this.renderer.volume.update(this.realT, onCard);
     this.renderer.render(this.world, px, py, realDt, this.moved || this.keys.anyPressed);
     this.ready = true;
   }

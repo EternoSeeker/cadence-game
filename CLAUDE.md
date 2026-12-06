@@ -21,8 +21,9 @@ Playwright for browser checks. Package manager: **pnpm**.
 ## Layout
 - `src/config.ts`: **all** tuning constants and palette tokens.
 - `src/sim/`: deterministic simulation (world, physics, wave, visibility, level parser, input).
-- `src/render/`: Pixi views (`views/*`), bloom/vignette (`postfx.ts`), wordmark/hints/title (`title.ts`), debug overlay.
-- `src/audio/heartbeat.ts`: procedural WebAudio (no audio files).
+- `src/render/`: Pixi views (`views/*`), bloom/vignette (`postfx.ts`), wordmark/hints/title (`title.ts`), icon-only volume sliders (`volume.ts`), debug overlay.
+- `src/audio/heartbeat.ts`: WebAudio. Effects are procedural (no files); music is two looping files in `src/audio/music/` (`title-drone.mp3` for the title/end card, `play-drone.mp3` for levels; CC0, see `CREDITS.md` there).
+  `mix.ts` holds the pure helpers (volume curve, loop crossfade), unit-tested in `tests/audio/`.
 - `src/game.ts`: modes (title/play/frozen/end), fixed-step loop, death/win flow, progress.
 - `src/levels/*.txt`: ASCII levels (32x18). `tests/replays/*.json`: one winning replay per level.
 - `scripts/`: Node tools (sim-run, validate-level, shot, size-check). `scripts/lib.ts` loads levels/replays from disk.
@@ -36,7 +37,7 @@ Playwright for browser checks. Package manager: **pnpm**.
    Render effects that must match freeze-frames (shards) are analytic functions of event time.
 4. **Weak blocks never occlude; strong blocks never break.** The player is weak.
 5. **No time pressure in the UI and no rules text, ever.** No timer, score, health, or death counter.
-   The only text is the small `CADENCE` wordmark (plus keycap glyphs on level 1).
+   The only text is the small `CADENCE` wordmark (plus keycap glyphs on level 1). The volume sliders are icons only.
 6. **Tuning lives in `src/config.ts`.** After changing a number there, run `pnpm test`, because the
    replays prove that every level is still solvable.
 7. **Every level ships with a winning replay** in `tests/replays/<id>.json`. The tests also check
@@ -45,7 +46,9 @@ Playwright for browser checks. Package manager: **pnpm**.
 ## Debug URL params
 `?level=2` starts in a level · `&replay` uses its recorded replay · `&autoplay` plays it live ·
 `&t=2.3&freeze` gives a deterministic freeze-frame · `&hero` freezes at the replay's `heroT` · `&debug` shows overlays.
-In-game: `R` restart · `M` reduced motion · `` ` `` debug · `Esc` title. In dev, each win logs its replay JSON to the console.
+In-game: `R` restart · `M` reduced motion · `[` `]` music volume · `-` `=` effects volume · `` ` `` debug · `Esc` title.
+Volumes are saved in localStorage; the sliders are always shown on the title/end card and flash in play when a volume key is pressed.
+In dev, each win logs its replay JSON to the console.
 
 ## Project skills (`.claude/skills/`)
 `playtest` (run and look at the game) · `level-design` (author and verify levels) ·

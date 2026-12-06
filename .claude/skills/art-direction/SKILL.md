@@ -39,7 +39,8 @@ If gray blocks start to glow, raise the threshold instead of darkening the block
 ## Banned
 - Timers, scores, health bars and death counters (no time pressure).
 - Explanatory text, labels and tutorials. The only text is the small `CADENCE` wordmark.
-  Level 1 may show faint keycap glyphs that fade.
+  Level 1 may show faint keycap glyphs that fade. The one allowed control is the volume panel (top-right):
+  a note icon and a speaker icon, each with a thin slider, no words or numbers.
 - Gore, weapons, enemies, extra characters.
 - Clutter, and overlapping effects that hide the ring.
 
@@ -50,5 +51,5 @@ If gray blocks start to glow, raise the threshold instead of darkening the block
 - [ ] The ring visibly **stops** at a strong block, and the block is intact.
 - [ ] The player is crouched or sheltered in that block's shadow, not exposed.
 - [ ] The exit door is clearly visible.
-- [ ] The only UI is the small "CADENCE" wordmark.
+- [ ] The only UI is the small "CADENCE" wordmark (plus the icon-only volume sliders on the title/end card).
 - [ ] It reads in grayscale: weak and strong are still distinguishable by shape.

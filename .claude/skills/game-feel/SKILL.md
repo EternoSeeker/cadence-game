@@ -35,6 +35,10 @@ Report which replays changed.
 - Small camera shake on emission and a bigger one on death (off under reduced motion and in freeze-frames).
 - Shards fly away from the heart, then settle and fade. They are analytic, so freeze-frames are deterministic.
 - The restart fade is quick (`FLOW.fadeTime`).
+- Music is a quiet looping bed under the heartbeat (one clip for the title/end card, one for play, cross-faded on
+  scene change), on its own bus that skips the compressor. Mix numbers: `AUDIO` and `MUSIC` in `config.ts`
+  (`sfxBase`, `musicBase`, defaults, fades, per-clip `gain` and loop `crossfade`). Users set volume with the
+  title-screen sliders or `[` `]` (music) and `-` `=` (effects); sliders are squared, so the low end stays usable.
 - Accessibility: `M` toggles reduced motion (no shake, lower bloom). Never encode meaning in colour alone.
 
 ## Verify

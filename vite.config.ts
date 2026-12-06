@@ -10,7 +10,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
   },
   test: {
-    include: ['tests/sim/**/*.test.ts'],
+    include: ['tests/{sim,audio}/**/*.test.ts'],
     environment: 'node',
   },
 });

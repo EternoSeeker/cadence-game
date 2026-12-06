@@ -4,6 +4,7 @@ import type { SimEvent, World } from '../sim/world';
 import { DebugOverlay } from './debug';
 import { createBloom, createVignette } from './postfx';
 import { KeyHints, TitleCard, Wordmark } from './title';
+import { VolumePanel } from './volume';
 import { BackgroundView } from './views/background';
 import { DoorView } from './views/door';
 import { HeartView } from './views/heart';
@@ -30,6 +31,7 @@ export class Renderer {
   private hearts: HeartView[] = [];
   private hints = new KeyHints();
   readonly title = new TitleCard();
+  readonly volume = new VolumePanel();
   readonly debug = new DebugOverlay();
   private fade = new Graphics().rect(0, 0, VIEW_W, VIEW_H).fill(0x000000);
   private shake = 0;
@@ -62,7 +64,7 @@ export class Renderer {
     this.overlay.addChild(createVignette(), new Wordmark().root, this.hints.root);
     this.title.root.visible = false;
     this.fade.alpha = 0;
-    this.root.addChild(this.worldLayer, this.overlay, this.title.root, this.fade);
+    this.root.addChild(this.worldLayer, this.overlay, this.title.root, this.volume.root, this.fade);
     this.app.stage.addChild(this.root);
     // A clip mask keeps the letterboxed view crisp at any aspect ratio.
     const clip = new Graphics().rect(0, 0, VIEW_W, VIEW_H).fill(0xffffff);
